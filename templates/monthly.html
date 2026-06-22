@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Monthly Report{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <div style="display:flex; justify-content:space-between; align-items:center">
+        <h2>📅 Monthly GST Summary</h2>
+        <form method="GET" style="display:flex; gap:8px; align-items:center">
+            <input type="month" name="month" value="{{ month or '' }}" style="width:auto">
+            <button type="submit" class="btn btn-primary btn-sm">View</button>
+            {% if month %}<a href="/monthly" class="btn btn-secondary btn-sm">All Time</a>{% endif %}
+        </form>
+    </div>
+
+    {% if month %}
+    <div class="alert alert-success" style="margin-top:12px">Showing data for: <strong>{{ month }}</strong></div>
+    {% else %}
+    <div class="alert alert-error" style="margin-top:12px">⚠️ Please select a month above to filter, or viewing all-time data.</div>
+    {% endif %}
+
+    {% if rows %}
+    <table style="margin-top:16px">
+        <thead>
+            <tr>
+                <th>GST %</th>
+                <th class="text-right">Taxable Value</th>
+                <th class="text-right">CGST</th>
+                <th class="text-right">SGST</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set ns = namespace(taxable=0, cgst=0, sgst=0, total=0) %}
+            {% for row in rows %}
+            {% set ns.taxable = ns.taxable + (row[1] or 0) %}
+            {% set ns.cgst = ns.cgst + (row[2] or 0) %}
+            {% set ns.sgst = ns.sgst + (row[3] or 0) %}
+            {% set ns.total = ns.total + (row[4] or 0) %}
+            <tr>
+                <td><span class="badge badge-blue">{{ row[0] }}%</span></td>
+                <td class="text-right">{{ fmt_inr(row[1]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[2]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[3]) }}</td>
+                <td class="text-right"><strong>{{ fmt_inr(row[4]) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td><strong>Total</strong></td>
+                <td class="text-right">{{ fmt_inr(ns.taxable) }}</td>
+                <td class="text-right">{{ fmt_inr(ns.cgst) }}</td>
+                <td class="text-right">{{ fmt_inr(ns.sgst) }}</td>
+                <td class="text-right">{{ fmt_inr(ns.total) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <div style="color:#64748b; font-size:13px; padding:20px; text-align:center">No sales data found{% if month %} for {{ month }}{% endif %}.</div>
+    {% endif %}
+</div>
+<a href="/" class="btn btn-secondary">← Back</a>
+{% endblock %}

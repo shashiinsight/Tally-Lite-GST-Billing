@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ sale['invoice_no'] }}{% endblock %}
+{% block content %}
+<div class="invoice-box" style="margin-top:16px">
+    <div class="invoice-header">
+        <div>
+            <div class="inv-company">{{ company['name'] or 'Company Name' }}</div>
+            <div style="color:#64748b; font-size:13px; margin-top:4px">{{ company['address'] or '' }}</div>
+            {% if company['gstin'] %}<div style="font-size:13px; margin-top:2px">GSTIN: <strong>{{ company['gstin'] }}</strong></div>{% endif %}
+            {% if company['phone'] %}<div style="font-size:13px">Phone: {{ company['phone'] }}</div>{% endif %}
+        </div>
+        <div class="text-right">
+            <div class="inv-label">GST TAX INVOICE</div>
+            <div style="font-size:13px; color:#64748b; margin-top:6px">Invoice No: <strong>{{ sale['invoice_no'] }}</strong></div>
+            <div style="font-size:13px; color:#64748b">Date: <strong>{{ sale['invoice_date'] }}</strong></div>
+        </div>
+    </div>
+
+    <div class="inv-details">
+        <div style="background:#f8fafc; padding:12px; border-radius:8px; border-left:3px solid #2563eb">
+            <div style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px">Bill To</div>
+            <div style="font-weight:600">{{ sale['customer_name'] }}</div>
+            <div style="font-size:13px; color:#374151; margin-top:2px">GSTIN: {{ sale['gstin'] or 'B2C (Unregistered)' }}</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>HSN</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Rate (₹)</th>
+                <th class="text-right">Taxable</th>
+                <th class="text-right">CGST</th>
+                <th class="text-right">SGST</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ item['name'] }}</td>
+                <td>{{ item['hsn_code'] or '—' }}</td>
+                <td class="text-right">{{ item['quantity'] }}</td>
+                <td class="text-right">{{ fmt_inr(item['price']) }}</td>
+                <td class="text-right">{{ fmt_inr(item['quantity'] * item['price']) }}</td>
+                <td class="text-right">{{ fmt_inr(item['cgst']) }}</td>
+                <td class="text-right">{{ fmt_inr(item['sgst']) }}</td>
+                <td class="text-right"><strong>{{ fmt_inr(item['total']) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="5" class="text-right"><strong>Totals:</strong></td>
+                <td class="text-right">{{ fmt_inr(total_taxable) }}</td>
+                <td class="text-right">{{ fmt_inr(total_cgst) }}</td>
+                <td class="text-right">{{ fmt_inr(total_sgst) }}</td>
+                <td class="text-right">{{ fmt_inr(grand_total) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div style="display:flex; justify-content:flex-end; margin-top:16px">
+        <div style="background:#f0f4f8; padding:16px 20px; border-radius:8px; min-width:280px">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px"><span>Taxable Amount:</span><span>{{ fmt_inr(total_taxable) }}</span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px"><span>CGST:</span><span>{{ fmt_inr(total_cgst) }}</span></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:13px"><span>SGST:</span><span>{{ fmt_inr(total_sgst) }}</span></div>
+            <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:700; border-top:1px solid #cbd5e1; padding-top:10px"><span>Grand Total:</span><span style="color:#1e40af">{{ fmt_inr(grand_total) }}</span></div>
+        </div>
+    </div>
+
+    <div style="margin-top:30px; display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:16px">
+        <div style="font-size:12px; color:#64748b; font-style:italic">This is a computer generated invoice.</div>
+        <div style="text-align:right">
+            <div style="font-size:13px; color:#64748b">Authorized Signatory</div>
+            <div style="margin-top:30px; border-top:1px solid #1e293b; min-width:150px; font-size:12px; padding-top:4px">{{ company['name'] or '' }}</div>
+        </div>
+    </div>
+
+    <div class="actions mt-3">
+        <a href="/invoice/{{ sale['id'] }}" class="btn btn-primary">📥 Download PDF</a>
+        <a href="/sale" class="btn btn-success">🧾 New Invoice</a>
+        <a href="/" class="btn btn-secondary">← Home</a>
+    </div>
+</div>
+{% endblock %}

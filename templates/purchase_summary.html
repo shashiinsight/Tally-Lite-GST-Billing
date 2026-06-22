@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Purchase Summary{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <h2>📦 Purchase Summary (GST-wise)</h2>
+    {% if rows %}
+    <table>
+        <thead>
+            <tr>
+                <th>GST %</th>
+                <th class="text-right">Taxable Value</th>
+                <th class="text-right">CGST (ITC)</th>
+                <th class="text-right">SGST (ITC)</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set ns = namespace(taxable=0, cgst=0, sgst=0, total=0) %}
+            {% for row in rows %}
+            {% set ns.taxable = ns.taxable + (row[1] or 0) %}
+            {% set ns.cgst = ns.cgst + (row[2] or 0) %}
+            {% set ns.sgst = ns.sgst + (row[3] or 0) %}
+            {% set ns.total = ns.total + (row[4] or 0) %}
+            <tr>
+                <td><span class="badge badge-orange">{{ row[0] }}%</span></td>
+                <td class="text-right">{{ fmt_inr(row[1]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[2]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[3]) }}</td>
+                <td class="text-right"><strong>{{ fmt_inr(row[4]) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td><strong>Total</strong></td>
+                <td class="text-right">{{ fmt_inr(ns.taxable) }}</td>
+                <td class="text-right">{{ fmt_inr(ns.cgst) }}</td>
+                <td class="text-right">{{ fmt_inr(ns.sgst) }}</td>
+                <td class="text-right">{{ fmt_inr(ns.total) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <div style="color:#64748b; font-size:13px; padding:20px; text-align:center">No purchase data found.</div>
+    {% endif %}
+</div>
+<a href="/" class="btn btn-secondary">← Back</a>
+{% endblock %}

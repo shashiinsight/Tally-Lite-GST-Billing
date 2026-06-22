@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Customer Ledger{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <h2>📒 Customer Ledger — {{ party['name'] }}</h2>
+    <div style="display:flex; gap:20px; margin-bottom:16px; font-size:13px; color:#374151">
+        <span><strong>Type:</strong> <span class="badge badge-blue">Customer</span></span>
+        {% if party['gstin'] %}<span><strong>GSTIN:</strong> {{ party['gstin'] }}</span>{% endif %}
+        {% if party['phone'] %}<span><strong>Phone:</strong> {{ party['phone'] }}</span>{% endif %}
+    </div>
+
+    {% if sales %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Invoice No</th>
+                <th>Date</th>
+                <th class="text-right">Amount</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sales %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ s['invoice_no'] }}</strong></td>
+                <td>{{ s['invoice_date'] }}</td>
+                <td class="text-right">{{ fmt_inr(s['total']) }}</td>
+                <td><a href="/invoice/{{ loop.index }}" class="btn btn-secondary btn-sm">📥 PDF</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3" class="text-right"><strong>Total Sales:</strong></td>
+                <td class="text-right"><strong>{{ fmt_inr(total_sales) }}</strong></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <div style="color:#64748b; font-size:13px; padding:20px; text-align:center">No sales recorded for this customer yet.</div>
+    {% endif %}
+</div>
+<a href="/party" class="btn btn-secondary">← Back to Parties</a>
+{% endblock %}

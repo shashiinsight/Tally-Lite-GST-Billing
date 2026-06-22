@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Create Invoice{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <h2>🧾 Create GST Invoice</h2>
+    <form method="POST" id="saleForm">
+        <div class="grid-2" style="gap:12px; margin-bottom:16px">
+            <div class="form-group">
+                <label>Invoice Date *</label>
+                <input type="date" name="invoice_date" required id="inv_date">
+            </div>
+            <div class="form-group">
+                <label>Select Customer *</label>
+                <select name="party_id" required>
+                    <option value="">-- Select Customer --</option>
+                    {% for p in parties %}
+                        {% if p['type'] == 'customer' %}
+                        <option value="{{ p['id'] }}">{{ p['name'] }} {% if p['gstin'] %}({{ p['gstin'] }}){% endif %}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                {% if not parties %}
+                <small style="color:#dc2626">No customers found. <a href="/party">Add a customer first →</a></small>
+                {% endif %}
+            </div>
+        </div>
+
+        <h3 style="font-size:15px; margin-bottom:12px; color:#374151">📋 Products</h3>
+        <table id="itemsTable">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Stock Available</th>
+                    <th>Quantity</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="itemsBody">
+                <tr>
+                    <td>
+                        <select name="product_id[]" required class="product-select" onchange="updateStock(this)">
+                            {% for product in products %}
+                            <option value="{{ product['id'] }}" data-stock="{{ product['quantity'] }}" data-price="{{ product['price'] }}">
+                                {{ product['name'] }} — {{ "₹%.2f"|format(product['price']) }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td class="stock-cell">{{ products[0]['quantity'] if products else 0 }}</td>
+                    <td><input type="number" name="qty[]" min="1" value="1" required style="width:80px"></td>
+                    <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="actions mt-2">
+            <button type="button" class="btn btn-success" onclick="addRow()">+ Add Product</button>
+        </div>
+
+        <div style="margin-top:20px" class="actions">
+            <button type="submit" class="btn btn-primary">🧾 Generate Invoice</button>
+            <a href="/" class="btn btn-secondary">← Back</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Set today's date
+document.getElementById('inv_date').valueAsDate = new Date();
+
+var productsData = [
+    {% for product in products %}
+    { id: "{{ product['id'] }}", name: "{{ product['name'] }}", stock: {{ product['quantity'] }}, price: {{ product['price'] }} }{% if not loop.last %},{% endif %}
+    {% endfor %}
+];
+
+function updateStock(sel) {
+    var opt = sel.options[sel.selectedIndex];
+    var stock = opt.getAttribute('data-stock') || 0;
+    sel.closest('tr').querySelector('.stock-cell').textContent = stock;
+}
+
+function addRow() {
+    var tbody = document.getElementById('itemsBody');
+    var opts = productsData.map(function(p) {
+        return '<option value="' + p.id + '" data-stock="' + p.stock + '" data-price="' + p.price + '">' + p.name + ' — ₹' + p.price.toFixed(2) + '</option>';
+    }).join('');
+    var row = document.createElement('tr');
+    row.innerHTML = '<td><select name="product_id[]" required class="product-select" onchange="updateStock(this)">' + opts + '</select></td>' +
+        '<td class="stock-cell">' + (productsData[0] ? productsData[0].stock : 0) + '</td>' +
+        '<td><input type="number" name="qty[]" min="1" value="1" required style="width:80px"></td>' +
+        '<td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">Remove</button></td>';
+    tbody.appendChild(row);
+}
+
+function removeRow(btn) {
+    var rows = document.getElementById('itemsBody').querySelectorAll('tr');
+    if (rows.length > 1) btn.closest('tr').remove();
+    else alert('At least one product is required.');
+}
+</script>
+{% endblock %}

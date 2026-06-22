@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Edit Product{% endblock %}
+{% block content %}
+<div class="card" style="max-width:500px; margin-top:16px">
+    <h2>✏️ Edit Product — {{ product['name'] }}</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Product Name *</label>
+            <input type="text" name="name" value="{{ product['name'] }}" required>
+        </div>
+        <div class="form-group">
+            <label>Price (₹) *</label>
+            <input type="number" step="0.01" name="price" value="{{ product['price'] }}" required min="0.01">
+        </div>
+        <div class="form-group">
+            <label>Stock Quantity *</label>
+            <input type="number" name="qty" value="{{ product['quantity'] }}" required min="0">
+        </div>
+        <div class="form-group">
+            <label>GST Rate (%)</label>
+            <select name="gst_rate">
+                {% for rate in [0, 5, 12, 18, 28] %}
+                <option value="{{ rate }}" {% if product['gst_rate']|float == rate %}selected{% endif %}>{{ rate }}%</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>HSN Code (4-8 digits)</label>
+            <input type="text" name="hsn_code" value="{{ product['hsn_code'] or '' }}" pattern="\d{4,8}" title="4-8 digits only">
+        </div>
+        <button type="submit" class="btn btn-primary">💾 Update Product</button>
+        <a href="/" class="btn btn-secondary" style="margin-left:8px">← Cancel</a>
+    </form>
+</div>
+{% endblock %}

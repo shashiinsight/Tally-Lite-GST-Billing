@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}GSTR-3B{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px; margin-top:16px">
+    <div style="display:flex; justify-content:space-between; align-items:center">
+        <h2>📄 GSTR-3B Summary</h2>
+        <form method="GET" style="display:flex; gap:8px; align-items:center">
+            <input type="month" name="month" value="{{ month }}" style="width:auto">
+            <button type="submit" class="btn btn-primary btn-sm">View</button>
+            {% if month %}<a href="/gstr3b" class="btn btn-secondary btn-sm">All Time</a>{% endif %}
+        </form>
+    </div>
+
+    {% if month %}<div class="alert alert-success">Showing data for: <strong>{{ month }}</strong></div>{% endif %}
+
+    <div class="grid-2" style="gap:12px; margin:16px 0">
+        <div class="card" style="border-left:4px solid #16a34a">
+            <div class="label" style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px">Outward Supplies (Sales)</div>
+            <table style="margin:0">
+                <tr><td style="color:#64748b; padding:4px 0; font-size:13px">Taxable Value</td><td class="text-right" style="font-size:13px"><strong>{{ fmt_inr(taxable_sales) }}</strong></td></tr>
+                <tr><td style="color:#64748b; padding:4px 0; font-size:13px">CGST Collected</td><td class="text-right" style="font-size:13px">{{ fmt_inr(output_cgst) }}</td></tr>
+                <tr><td style="color:#64748b; padding:4px 0; font-size:13px">SGST Collected</td><td class="text-right" style="font-size:13px">{{ fmt_inr(output_sgst) }}</td></tr>
+            </table>
+        </div>
+        <div class="card" style="border-left:4px solid #2563eb">
+            <div class="label" style="font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px">Input Tax Credit (Purchases)</div>
+            <table style="margin:0">
+                <tr><td style="color:#64748b; padding:4px 0; font-size:13px">CGST ITC Available</td><td class="text-right" style="font-size:13px">{{ fmt_inr(input_cgst) }}</td></tr>
+                <tr><td style="color:#64748b; padding:4px 0; font-size:13px">SGST ITC Available</td><td class="text-right" style="font-size:13px">{{ fmt_inr(input_sgst) }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div style="background:#f0f4f8; padding:16px 20px; border-radius:10px; margin-top:8px">
+        <h3 style="font-size:14px; margin-bottom:12px; color:#374151">Net GST Payable</h3>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:13px"><span>CGST Payable ({{ fmt_inr(output_cgst) }} − {{ fmt_inr(input_cgst) }}):</span><span class="{{ 'badge badge-red' if net_cgst > 0 else 'badge badge-green' }}">{{ fmt_inr(net_cgst) }}</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:13px"><span>SGST Payable ({{ fmt_inr(output_sgst) }} − {{ fmt_inr(input_sgst) }}):</span><span class="{{ 'badge badge-red' if net_sgst > 0 else 'badge badge-green' }}">{{ fmt_inr(net_sgst) }}</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:700; border-top:1px solid #cbd5e1; padding-top:12px">
+            <span>Total Payable:</span>
+            <span style="color:{{ '#dc2626' if total_payable > 0 else '#16a34a' }}">{{ fmt_inr(total_payable) }}</span>
+        </div>
+        {% if total_payable < 0 %}
+        <div style="margin-top:8px; font-size:12px; color:#16a34a">✅ ITC exceeds liability — carry forward to next period.</div>
+        {% elif total_payable == 0 %}
+        <div style="margin-top:8px; font-size:12px; color:#16a34a">✅ No GST payable.</div>
+        {% else %}
+        <div style="margin-top:8px; font-size:12px; color:#dc2626">⚠️ Please pay this GST before the 20th of next month.</div>
+        {% endif %}
+    </div>
+</div>
+<a href="/" class="btn btn-secondary mt-2">← Back</a>
+{% endblock %}

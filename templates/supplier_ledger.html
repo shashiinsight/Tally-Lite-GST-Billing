@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Supplier Ledger{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <h2>📒 Supplier Ledger — {{ party['name'] }}</h2>
+    <div style="display:flex; gap:20px; margin-bottom:16px; font-size:13px; color:#374151">
+        <span><strong>Type:</strong> <span class="badge badge-orange">Supplier</span></span>
+        {% if party['gstin'] %}<span><strong>GSTIN:</strong> {{ party['gstin'] }}</span>{% endif %}
+        {% if party['phone'] %}<span><strong>Phone:</strong> {{ party['phone'] }}</span>{% endif %}
+    </div>
+
+    {% if purchases %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Invoice No</th>
+                <th>Date</th>
+                <th class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in purchases %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ p['invoice_no'] }}</strong></td>
+                <td>{{ p['purchase_date'] }}</td>
+                <td class="text-right">{{ fmt_inr(p['total']) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3" class="text-right"><strong>Total Purchases:</strong></td>
+                <td class="text-right"><strong>{{ fmt_inr(total_purchase) }}</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+    {% else %}
+    <div style="color:#64748b; font-size:13px; padding:20px; text-align:center">No purchases recorded for this supplier yet.</div>
+    {% endif %}
+</div>
+<a href="/party" class="btn btn-secondary">← Back to Parties</a>
+{% endblock %}

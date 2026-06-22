@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="stats-grid" style="margin-top:16px">
+    <div class="stat-card green">
+        <div class="label">Today's Sales</div>
+        <div class="value">{{ fmt_inr(today_sales) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Today's Purchases</div>
+        <div class="value">{{ fmt_inr(today_purchase) }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Total Products</div>
+        <div class="value">{{ total_products }}</div>
+    </div>
+    <div class="stat-card {{ 'red' if low_stock > 0 else '' }}">
+        <div class="label">Low Stock Items</div>
+        <div class="value">{{ low_stock }}</div>
+    </div>
+    <div class="stat-card orange">
+        <div class="label">GST Payable (All Time)</div>
+        <div class="value">{{ fmt_inr(gst_payable) }}</div>
+    </div>
+</div>
+
+{% if low_stock_items %}
+<div class="alert alert-error">
+    ⚠️ <strong>Low Stock Alert:</strong>
+    {% for item in low_stock_items %}
+        <strong>{{ item['name'] }}</strong> ({{ item['quantity'] }} left){% if not loop.last %}, {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>📦 Inventory — Add / Manage Products</h2>
+    <form method="POST" action="/add" style="margin-bottom:20px">
+        <div class="grid-3" style="gap:10px; align-items:end">
+            <div class="form-group mb-1">
+                <label>Product Name *</label>
+                <input type="text" name="name" placeholder="Product name" required>
+            </div>
+            <div class="form-group mb-1">
+                <label>Price (₹) *</label>
+                <input type="number" step="0.01" name="price" placeholder="0.00" required min="0.01">
+            </div>
+            <div class="form-group mb-1">
+                <label>Quantity *</label>
+                <input type="number" name="qty" placeholder="0" required min="1">
+            </div>
+            <div class="form-group mb-1">
+                <label>GST Rate (%)</label>
+                <select name="gst_rate">
+                    <option value="0">0%</option>
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18" selected>18%</option>
+                    <option value="28">28%</option>
+                </select>
+            </div>
+            <div class="form-group mb-1">
+                <label>HSN Code (digits only)</label>
+                <input type="text" name="hsn_code" placeholder="e.g. 4901" pattern="\d{4,8}" title="4-8 digits only">
+            </div>
+            <div>
+                <button type="submit" class="btn btn-success" style="width:100%">+ Add Product</button>
+            </div>
+        </div>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Product Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>GST %</th>
+                <th>HSN Code</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ p['id'] }}</td>
+                <td><strong>{{ p['name'] }}</strong></td>
+                <td>{{ fmt_inr(p['price']) }}</td>
+                <td>{{ p['quantity'] }}</td>
+                <td>{{ p['gst_rate'] }}%</td>
+                <td>{{ p['hsn_code'] or '—' }}</td>
+                <td>
+                    {% if p['quantity'] <= 5 %}
+                        <span class="badge badge-red">Low Stock</span>
+                    {% elif p['quantity'] <= 20 %}
+                        <span class="badge badge-orange">Medium</span>
+                    {% else %}
+                        <span class="badge badge-green">In Stock</span>
+                    {% endif %}
+                </td>
+                <td class="actions">
+                    <a href="/product/edit/{{ p['id'] }}" class="btn btn-warning btn-sm">✏️ Edit</a>
+                    <a href="/delete/{{ p['id'] }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this product?')">🗑 Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center" style="color:#64748b;padding:20px">No products yet. Add your first product above.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="actions mt-2 mb-2">
+    <a href="/sale" class="btn btn-primary">🧾 Create Sale Invoice</a>
+    <a href="/purchase" class="btn btn-success">📦 Record Purchase</a>
+    <a href="/party" class="btn btn-secondary">👥 Manage Parties</a>
+    <a href="/gstr1" class="btn btn-warning">📊 View GSTR-1</a>
+</div>
+
+{% endblock %}

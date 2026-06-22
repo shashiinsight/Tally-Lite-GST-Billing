@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Purchase Entry{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <h2>📦 Purchase Entry</h2>
+    {% if errors %}
+    <ul class="error-list">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="POST">
+        <div class="grid-2" style="gap:12px">
+            <div class="form-group">
+                <label>Invoice Number *</label>
+                <input type="text" name="invoice_no" value="{{ form.get('invoice_no','') }}" placeholder="BILL-001" required>
+            </div>
+            <div class="form-group">
+                <label>Purchase Date *</label>
+                <input type="date" name="purchase_date" value="{{ form.get('purchase_date','') }}" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Select Supplier *</label>
+            <select name="party_id" required>
+                <option value="">-- Select Supplier --</option>
+                {% for p in parties %}
+                    {% if p['type'] == 'supplier' %}
+                    <option value="{{ p['id'] }}" {% if form.get('party_id')==p['id']|string %}selected{% endif %}>
+                        {{ p['name'] }} {% if p['gstin'] %}({{ p['gstin'] }}){% endif %}
+                    </option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            {% if not parties %}
+            <small style="color:#dc2626">No suppliers found. <a href="/party">Add a supplier first →</a></small>
+            {% endif %}
+        </div>
+        <hr style="margin: 16px 0; border-color:#e2e8f0">
+        <h3 style="font-size:15px; margin-bottom:12px; color:#374151">📋 Product Details</h3>
+        <div class="grid-3" style="gap:12px">
+            <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" name="name" value="{{ form.get('name','') }}" placeholder="Product name" required>
+                <small style="color:#64748b">New product will be added to inventory automatically</small>
+            </div>
+            <div class="form-group">
+                <label>Quantity *</label>
+                <input type="number" name="qty" value="{{ form.get('qty','') }}" placeholder="1" required min="1">
+            </div>
+            <div class="form-group">
+                <label>Purchase Price per unit (₹) *</label>
+                <input type="number" step="0.01" name="price" value="{{ form.get('price','') }}" placeholder="0.00" required min="0.01">
+            </div>
+            <div class="form-group">
+                <label>GST Rate (%)</label>
+                <select name="gst_rate">
+                    {% for rate in [0, 5, 12, 18, 28] %}
+                    <option value="{{ rate }}" {% if form.get('gst_rate','')==rate|string %}selected{% elif rate==18 and not form.get('gst_rate') %}selected{% endif %}>{{ rate }}%</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>HSN Code (digits only)</label>
+                <input type="text" name="hsn_code" value="{{ form.get('hsn_code','') }}" placeholder="e.g. 4901" pattern="\d{4,8}">
+            </div>
+        </div>
+        <div style="margin-top:16px" class="actions">
+            <button type="submit" class="btn btn-primary">💾 Save Purchase</button>
+            <a href="/" class="btn btn-secondary">← Back To Home</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

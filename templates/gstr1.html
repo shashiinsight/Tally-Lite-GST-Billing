@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}GSTR-1 Report{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:16px">
+    <div style="display:flex; justify-content:space-between; align-items:center">
+        <h2>📊 GSTR-1 Report</h2>
+        <a href="/export/gstr1" class="btn btn-success">📥 Download Excel</a>
+    </div>
+
+    <h3 style="font-size:14px; margin:16px 0 10px; color:#374151">🏢 B2B Sales (Customers with GSTIN)</h3>
+    {% if b2b %}
+    <table>
+        <thead><tr><th>GST %</th><th class="text-right">Taxable Value</th><th class="text-right">CGST</th><th class="text-right">SGST</th><th class="text-right">Total</th></tr></thead>
+        <tbody>
+            {% for row in b2b %}
+            <tr>
+                <td><span class="badge badge-blue">{{ row[0] }}%</span></td>
+                <td class="text-right">{{ fmt_inr(row[1]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[2]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[3]) }}</td>
+                <td class="text-right"><strong>{{ fmt_inr(row[4]) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="alert alert-error">No B2B sales data found.</div>
+    {% endif %}
+
+    <h3 style="font-size:14px; margin:20px 0 10px; color:#374151">🛒 B2C Sales (Without GSTIN)</h3>
+    {% if b2c %}
+    <table>
+        <thead><tr><th>GST %</th><th class="text-right">Taxable Value</th><th class="text-right">CGST</th><th class="text-right">SGST</th><th class="text-right">Total</th></tr></thead>
+        <tbody>
+            {% for row in b2c %}
+            <tr>
+                <td><span class="badge badge-orange">{{ row[0] }}%</span></td>
+                <td class="text-right">{{ fmt_inr(row[1]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[2]) }}</td>
+                <td class="text-right">{{ fmt_inr(row[3]) }}</td>
+                <td class="text-right"><strong>{{ fmt_inr(row[4]) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="color:#64748b; font-size:13px; padding:10px 0">No B2C sales data.</div>
+    {% endif %}
+</div>
+<a href="/" class="btn btn-secondary">← Back</a>
+{% endblock %}

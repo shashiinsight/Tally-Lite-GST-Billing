@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Company Details{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px; margin-top:16px">
+    <h2>🏢 Company Details</h2>
+    {% if errors %}
+    <ul class="error-list">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="POST">
+        <div class="form-group">
+            <label>Company Name *</label>
+            <input type="text" name="name" value="{{ company['name'] or '' }}" placeholder="Your Company Pvt Ltd" required>
+        </div>
+        <div class="form-group">
+            <label>Address</label>
+            <textarea name="address" rows="3" placeholder="Full business address...">{{ company['address'] or '' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>GSTIN (15 characters)</label>
+            <input type="text" name="gstin" value="{{ company['gstin'] or '' }}" placeholder="29ABCDE1234F1Z5" maxlength="15" style="text-transform:uppercase">
+            <small style="color:#64748b">Format: State Code + PAN + Entity + Z + Check digit (e.g. 07AAACR5055K1Z5)</small>
+        </div>
+        <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" name="phone" value="{{ company['phone'] or '' }}" placeholder="9876543210">
+        </div>
+        <button type="submit" class="btn btn-primary">💾 Save Company Details</button>
+        <a href="/" class="btn btn-secondary" style="margin-left:8px">← Back</a>
+    </form>
+</div>
+{% endblock %}
